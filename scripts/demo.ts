@@ -70,10 +70,12 @@ await caption('Raptiye: konuştukça dolan duvar', 1600);
 await page.getByLabel('Adın').pressSequentially('Emirhan', { delay: 60 });
 await page.getByLabel('Parolan').pressSequentially('demo-duvari', { delay: 40 });
 await click(/Duvarın/);
+// Canlı sitede yapay zekânın hazır olduğu görülsün; yerelde kurallarla sürer.
+await page.getByRole('button', { name: 'Yapay zekâ açık' }).waitFor({ timeout: 8000 }).catch(() => console.log('yapay zekâ kapalı'));
 await caption('Giriş yapıldı: duvar bomboş', 1800);
 
 await caption('İstek → önizleme → “Saklayayım mı?”', 300);
-await say('15 Ocak saat 09:00 finaline geri sayım koy');
+await say('15 Ocak saat 09:00 finalime geri sayım koy');
 await keep();
 await say('Yapılacaklar: konu tekrarı, eski sorular, özet çıkar, deneme çöz');
 await keep();
@@ -104,7 +106,7 @@ await page.mouse.move(640, 610, { steps: 8 });
 await wait(2200);
 
 await caption('Tek sözde üç adım', 300);
-await say('25 dakikalık pomodoro; tur sayacı, hedef 4; ikisini birbirine bağla');
+await say('25 dakikalık pomodoro; tur sayacı, hedef 4; bu ikisini birbirine bağla');
 await keep();
 
 await caption('Liste bitince duvar kendini toparlamayı önerir', 700);
