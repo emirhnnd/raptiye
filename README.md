@@ -73,7 +73,7 @@ Kutular: not, yapılacaklar, geri sayım, bağlantı, saat, hava durumu, grafik,
 
 ## Maliyet
 
-Model: `gemini-3.5-flash-lite`. Ücretsiz katmanda maliyet 0. Ücretli katmanda 1 milyon girdi belirteci 0,30 $, çıktı 2,50 $ (Aralık 2026). `npm run eval` sorgu başına gerçek ortalamayı ölçer. Yerleşik kurallar ücretsizdir ve ağ kullanmaz.
+Model: `gemini-3.5-flash-lite`. Ücretsiz katmanda maliyet 0. Ücretli katmanda 1 milyon girdi belirteci 0,30 $, çıktı 2,50 $ (Aralık 2026). Golden sette ölçülen ortalama: sorgu başına yaklaşık **0,0006 $**. Yerleşik kurallar ücretsizdir ve ağ kullanmaz.
 
 ## Kurulum
 
@@ -93,11 +93,27 @@ npm run dev
 |---|---|---|
 | `npm test` | Şema, yerleşim, ipler, Türkçe tarihler, hata kodları, vekil sunucu, golden set | 85/85 |
 | `npm run build && npm run e2e` | Z1–Z7 ve Z9, ipler, çoklu önizleme, 3 ekran görüntüsü karşılaştırması | 20/20 |
-| `npm run eval` | Golden seti gerçek Gemini ile çalıştırır | _henüz çalıştırılmadı_ |
+| `npm run eval` | Golden seti gerçek Gemini ile çalıştırır | 20/20 eylem ve tür, 19/20 bütün alanlar |
 
 - **Determinizm:** sıcaklık 0, sabit tohum, sabit model, sabit şema. Şimdiki zaman isteğe dışarıdan verilir.
 - **Golden set:** [`tests/golden/golden.json`](tests/golden/golden.json) içinde 20 niyet. Her biri için şema uyumu, eylem ve `type` doğruluğu, beklenen alanlar denetlenir. `npm test` bunu yerleşik kurallarla, `npm run eval` Gemini ile yapar.
 - **Ekran görüntüsü testi:** Saat ve hava sabitlenir. Referanslar Windows'ta üretildi; başka sistemde yazı tipi çizimi farklı olabileceği için CI yalnızca birim testlerini ve derlemeyi çalıştırır.
+
+### Gemini sonuçları
+
+`gemini-3.5-flash-lite`, 24 Aralık 2026. Ayrıntı: [`docs/eval-gemini.md`](docs/eval-gemini.md)
+
+| Ölçüt | İlk şema | Son şema |
+|---|---|---|
+| Şemaya uyan | 12/20 | 20/20 |
+| Eylem ve tür doğru | 11/20 | 20/20 |
+| Beklenen bütün alanlar doğru | 7/20 | 19/20 |
+| İki çağrıda aynı karar | ölçülmedi | 17/20 |
+
+- **İlk sürümde** bütün türler tek bir düz şemayı paylaşıyordu ve model tarih, madde, metin gibi alanları atlıyordu. Her türe kendi zorunlu alanları verilince (`anyOf`) sorun kalktı. İlk ölçümdeki beş hata ise modelden değil, istek kotasından ve sunucu yoğunluğundandı; sonraki ölçümde bunlar beklenip yinelendi.
+- **Kalan fark:** `omu.edu.tr` için model `https://www.omu.edu.tr` yazdı.
+- **Sıcaklık 0 tam determinizm vermiyor:** 20 niyetin 3'ünde ikinci çağrının adımları birebir aynı değildi. Bu yüzden asıl güvence tekrar değil, şema doğrulaması ve kullanıcı onayıdır.
+- **Dikkat:** Yönerge bu set üzerinde iyileştirildi, yani sonuç görülmemiş isteklerdeki başarıyı olduğundan iyi gösterebilir. Setin dışından denenen beş serbest cümlenin beşi de geçerli bir karara dönüştü ("kafam çok dağınık" → 25 dakikalık zamanlayıcı; `<script>` isteyen cümle → ret), ama en karmaşığında model iki ödevden yalnızca birini finale bağladı.
 
 ## Sınırlar
 
