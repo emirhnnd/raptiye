@@ -36,6 +36,17 @@ export function codeForStatus(status: number, body = ''): ErrorCode {
 
 /** Ham JSON döndürür; doğrulama çağıranın işidir (parseDecision). */
 export async function callGemini(key: string, req: IntentRequest, timeoutMs = 20_000, doFetch: typeof fetch = fetch) {
+  try {
+    return await callOnce(key, req, timeoutMs, doFetch);
+  } catch (e) {
+    // "Model yoğun" hatası çoğu kez bir an sürer: bir kez daha denenir.
+    if (!(e instanceof IntentError) || e.code !== 'busy') throw e;
+    await new Promise((r) => setTimeout(r, 1200));
+    return callOnce(key, req, timeoutMs, doFetch);
+  }
+}
+
+async function callOnce(key: string, req: IntentRequest, timeoutMs: number, doFetch: typeof fetch) {
   let res: Response;
   let body: string;
   try {
