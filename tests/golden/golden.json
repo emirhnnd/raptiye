@@ -1,0 +1,30 @@
+{
+  "now": "2026-12-24T19:30",
+  "wall": [
+    { "id": "sayim", "x": 0, "y": 0, "w": 3, "h": 3, "widget": { "type": "countdown", "title": "Final", "target": "2027-01-15T09:00", "progress": false } },
+    { "id": "liste", "x": 3, "y": 0, "w": 3, "h": 3, "widget": { "type": "todo", "title": "Bugün", "items": [{ "text": "Rapor yaz", "done": true }] } },
+    { "id": "hava", "x": 6, "y": 0, "w": 3, "h": 3, "widget": { "type": "weather", "title": "İstanbul", "city": "İstanbul", "days": 3 } }
+  ],
+  "cases": [
+    { "id": "sayim-tarihsiz", "utterance": "Final sınavıma geri sayım koy", "expect": { "action": "create", "widget": { "type": "countdown", "target": null } } },
+    { "id": "sayim-tarihli", "utterance": "15 Ocak 2027 saat 09:00'daki finale geri sayım", "expect": { "action": "create", "widget": { "type": "countdown", "target": "2027-01-15T09:00" } } },
+    { "id": "sayim-yilbasi", "utterance": "Yılbaşına kaç gün kaldı?", "expect": { "action": "create", "widget": { "type": "countdown", "target": "2027-01-01T00:00" } } },
+    { "id": "liste-bos", "utterance": "Bugünkü yapılacaklarım", "expect": { "action": "create", "widget": { "type": "todo", "items": [] } } },
+    { "id": "liste-dolu", "utterance": "Alışveriş listesi: süt, ekmek ve yumurta", "expect": { "action": "create", "widget": { "type": "todo", "items": [{ "text": "Süt", "done": false }, { "text": "Ekmek", "done": false }, { "text": "Yumurta", "done": false }] } } },
+    { "id": "hava-istanbul", "utterance": "İstanbul hava durumu", "expect": { "action": "create", "widget": { "type": "weather", "city": "İstanbul" } } },
+    { "id": "saat-tokyo", "utterance": "Tokyo'da saat kaç?", "expect": { "action": "create", "widget": { "type": "clock", "timezone": "Asia/Tokyo" } } },
+    { "id": "not", "utterance": "Not al: hocaya proje konusunu sor", "expect": { "action": "create", "widget": { "type": "note", "text": "hocaya proje konusunu sor" } } },
+    { "id": "baglanti", "utterance": "github.com ve omu.edu.tr bağlantılarını koy", "expect": { "action": "create", "widget": { "type": "link", "links": [{ "url": "https://github.com" }, { "url": "https://omu.edu.tr" }] } } },
+    { "id": "grafik", "utterance": "Çalışma saatlerimin grafiği: Pzt 2, Sal 3, Çar 5, Per 1", "expect": { "action": "create", "widget": { "type": "chart", "kind": "bar", "points": [{ "label": "Pzt", "value": 2 }, { "label": "Sal", "value": 3 }, { "label": "Çar", "value": 5 }, { "label": "Per", "value": 1 }] } } },
+    { "id": "sayac", "utterance": "Su takibi, hedef 8 bardak", "expect": { "action": "create", "widget": { "type": "counter", "goal": 8, "value": 0 } } },
+    { "id": "zamanlayici", "utterance": "25 dakikalık pomodoro", "expect": { "action": "create", "widget": { "type": "timer", "minutes": 25 } } },
+    { "id": "soru-sehir", "utterance": "Hava durumu", "expect": { "action": "ask" } },
+    { "id": "duzenle-cubuk", "wall": true, "utterance": "geri sayıma ilerleme çubuğu ekle", "expect": { "action": "update", "targetId": "sayim", "widget": { "type": "countdown", "target": "2027-01-15T09:00", "progress": true } } },
+    { "id": "duzenle-madde", "wall": true, "utterance": "yapılacaklara süt al ekle", "expect": { "action": "update", "targetId": "liste", "widget": { "type": "todo", "items": [{ "text": "Rapor yaz", "done": true }, { "text": "Süt al", "done": false }] } } },
+    { "id": "duzenle-buyut", "wall": true, "utterance": "hava durumunu büyüt", "expect": { "action": "update", "targetId": "hava", "widget": { "type": "weather", "city": "İstanbul" } } },
+    { "id": "duzenle-renk", "wall": true, "selectedId": "liste", "utterance": "pembe yap", "expect": { "action": "update", "targetId": "liste", "widget": { "type": "todo", "color": "pembe" } } },
+    { "id": "ip-bagla", "wall": true, "utterance": "geri sayımı yapılacaklar listesine bağla", "expect": { "action": "tie", "targetId": "sayim", "otherId": "liste" } },
+    { "id": "coklu", "utterance": "Yılbaşına geri sayım; alışveriş listesi: çay, şeker; ikisini birbirine bağla", "expect": { "steps": [{ "action": "create", "widget": { "type": "countdown", "target": "2027-01-01T00:00" } }, { "action": "create", "widget": { "type": "todo", "items": [{ "text": "Çay" }, { "text": "Şeker" }] } }, { "action": "tie", "targetId": "yeni1", "otherId": "yeni2" }] } },
+    { "id": "sil", "wall": true, "utterance": "hava durumunu sil", "expect": { "action": "delete", "targetId": "hava" } }
+  ]
+}
