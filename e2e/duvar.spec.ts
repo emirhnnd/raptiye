@@ -250,6 +250,30 @@ test('duvar, işi biten kâğıdı indirmeyi önerir; Kalsın denirse bir daha s
   await expect(page.getByText('Duvardan indireyim mi?')).toHaveCount(0);
 });
 
+test('piksel boyama: sürükleyerek boyanır, silinir, yenileyince kalır; kutu yerinden oynamaz', async ({ page }) => {
+  await signIn(page);
+  await pin(page, 'Boyama yapabileceğim bir çizim alanı koy');
+  await page.waitForTimeout(400);
+  const before = await rect(page, /çizim/);
+  const g = (await page.locator('.pikseller').boundingBox())!;
+  const at = (x: number, y: number) => [g.x + ((x + 0.5) * g.width) / 16, g.y + ((y + 0.5) * g.height) / 12] as const;
+  await page.getByRole('button', { name: 'kırmızı' }).click();
+  await page.mouse.move(...at(2, 3));
+  await page.mouse.down();
+  await page.mouse.move(...at(9, 3), { steps: 2 });
+  await page.mouse.up();
+  await expect(page.locator(".pikseller [data-boya='r']")).toHaveCount(8);
+  await page.getByRole('button', { name: 'Silgi' }).click();
+  await page.mouse.click(...at(2, 3));
+  await page.reload();
+  await expect(page.locator(".pikseller [data-boya='r']")).toHaveCount(7);
+  expect(await rect(page, /çizim/)).toEqual(before);
+  await page.getByRole('button', { name: 'Temizle' }).click();
+  await expect(page.locator(".pikseller [data-boya='r']")).toHaveCount(0);
+  await page.getByRole('button', { name: 'Geri al' }).click();
+  await expect(page.locator(".pikseller [data-boya='r']")).toHaveCount(7);
+});
+
 test('dolu duvarın görüntüsü değişmedi', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await signIn(page);

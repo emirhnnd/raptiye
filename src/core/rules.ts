@@ -125,6 +125,7 @@ const COLOR_WORDS: [RegExp, Color][] = [
 const findColor = (f: string) => COLOR_WORDS.find(([re]) => re.test(f))?.[1];
 
 const MENTION: Record<WidgetType, RegExp> = {
+  pixel: /piksel|\bcizim|\bboya/,
   countdown: /geri say/,
   timer: /zamanlayici|pomodoro/,
   chart: /grafi[kg]/,
@@ -274,6 +275,8 @@ function editBox(text: string, box: Box, now: Date): Raw | null {
   const color = findColor(f);
   if (color && /\byap|olsun|renk|rengi|cevir/.test(f)) return set({ color }, 'Rengini değiştirdim.');
 
+  if (w.type === 'pixel' && /temizle|bosalt/.test(f)) return set({ rows: [] }, 'Çizimi temizledim.');
+
   const num = Number(f.match(/\d+(?:[.,]\d+)?/)?.[0]?.replace(',', '.'));
   if (w.type === 'todo' && /\bekle/.test(f)) {
     const m = f.match(/^(?:.*?\b(?:yapilacak\w*[ae]|liste\w*[ae]|gorev\w*[ae]|buna|buraya)\s+)?(.+?)\s*\bekle\w*\s*$/);
@@ -313,6 +316,9 @@ function createBox(text: string, now: Date): Raw {
   const before = (re: RegExp) => text.slice(0, Math.max(0, f.search(re)));
   const has = (t: WidgetType) => MENTION[t].test(f);
 
+  if (has('pixel') || /\bciz\b/.test(f)) {
+    return make({ type: 'pixel', title: 'Çizim', rows: [] }, 'Boş bir çizim alanı hazırladım, renk seçip boyayabilirsin.');
+  }
   if (has('timer') || /\b\d+ dakika(lik)?\b.*(calis|mola|odak)/.test(f)) {
     const n = Number(f.match(/(\d+) ?(dk|dakika)/)?.[1] ?? 25);
     return make({ type: 'timer', title: /mola/.test(f) ? 'Mola' : 'Çalışma', minutes: n }, `${n} dakikalık bir zamanlayıcı hazırladım.`);

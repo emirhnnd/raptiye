@@ -9,6 +9,22 @@ export const MAX_H = 8;
 export const COLORS = ['beyaz', 'sari', 'pembe', 'mavi', 'yesil', 'turuncu'] as const;
 export type Color = (typeof COLORS)[number];
 
+/** Çizim kutusunun ızgarası ve boyaları. Her satır, her pikseli bir harf olan bir metindir; "." boş pikseldir.
+ * Harfler İngilizce renk adlarından gelir: model Türkçe baş harfleri karıştırıp maviye "b", sarıya "y" yazıyordu. */
+export const PIXEL_COLS = 16;
+export const PIXEL_ROWS = 12;
+export const PAINTS = { k: 'siyah', r: 'kırmızı', o: 'turuncu', y: 'sarı', g: 'yeşil', b: 'mavi', p: 'pembe', n: 'kahverengi', w: 'beyaz' } as const;
+export type Paint = keyof typeof PAINTS;
+
+/** Eksik satır ve sütunları boşla doldurur, fazlasını ve bilinmeyen harfleri atar. */
+export const fitPixels = (rows: readonly string[]): string[] =>
+  Array.from({ length: PIXEL_ROWS }, (_, y) =>
+    Array.from({ length: PIXEL_COLS }, (_, x) => {
+      const c = rows[y]?.[x] ?? '.';
+      return Object.hasOwn(PAINTS, c) ? c : '.';
+    }).join(''),
+  );
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Yerel saat, saniyesiz: "2027-01-15T09:00" */
@@ -88,6 +104,7 @@ export const WidgetSchema = z.discriminatedUnion('type', [
     unit: z.string().trim().max(12).default(''),
   }),
   z.object({ type: z.literal('timer'), ...base, minutes: z.number().min(1).max(180).default(25) }),
+  z.object({ type: z.literal('pixel'), ...base, rows: z.array(z.string().max(200)).max(64).default([]).transform(fitPixels) }),
 ]);
 
 export type Widget = z.infer<typeof WidgetSchema>;
@@ -104,6 +121,7 @@ export const DEFAULT_SIZE: Record<WidgetType, { w: number; h: number }> = {
   chart: { w: 4, h: 3 },
   counter: { w: 2, h: 2 },
   timer: { w: 2, h: 2 },
+  pixel: { w: 4, h: 4 },
 };
 
 export const TYPE_NAME: Record<WidgetType, string> = {
@@ -116,6 +134,7 @@ export const TYPE_NAME: Record<WidgetType, string> = {
   chart: 'grafik',
   counter: 'sayaç',
   timer: 'zamanlayıcı',
+  pixel: 'çizim',
 };
 
 export const BoxSchema = z

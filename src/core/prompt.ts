@@ -1,4 +1,4 @@
-import { COLORS, COLS, DEFAULT_SIZE, type Box, type WidgetType } from './schema.ts';
+import { COLORS, COLS, DEFAULT_SIZE, PAINTS, PIXEL_COLS, PIXEL_ROWS, type Box, type WidgetType } from './schema.ts';
 
 export interface IntentRequest {
   utterance: string;
@@ -36,6 +36,7 @@ Katalog
 - chart: kullanıcının verdiği sayıların grafiği. kind bar ya da line, unit, points[{label, value}].
 - counter: elle artırılan sayaç, alışkanlık ya da hedef takibi. value, goal, step, unit.
 - timer: çalışma ya da mola zamanlayıcısı, pomodoro. minutes.
+- pixel: ${PIXEL_COLS} sütun, ${PIXEL_ROWS} satırlık piksel boyama alanı. Kullanıcı boyamak ya da çizim alanı isterse rows boş liste olur. Bir şey çizmeni isterse rows ${PIXEL_ROWS} metindir ve her metin tam ${PIXEL_COLS} harftir; her harf bir pikseldir: "." boş, ${Object.entries(PAINTS).map(([k, v]) => `${k} ${v}`).join(', ')}. Yalnızca istenen şeyi çiz; altına zemin, sap ya da süs ekleme. Şekil büyük ve ortalı olsun; simetrik bir şeyde her satırın sağ yarısı sol yarısının aynasıdır. Örnek, kalp: ["................", "...rrr....rrr...", "..rrrrr..rrrrr..", "..rrrrrrrrrrrr..", "..rrrrrrrrrrrr..", "...rrrrrrrrrr...", "....rrrrrrrr....", ".....rrrrrr.....", "......rrrr......", ".......rr.......", "................", "................"]
 
 Kurallar
 - Kullanıcının söylemediği veriyi uydurma: madde, tarih, sayı, adres ekleme. Grafik için sayı yoksa ask kullan.
@@ -91,6 +92,7 @@ const WIDGET: Schema = {
     variant('chart', { kind: { type: 'STRING', enum: ['bar', 'line'] }, unit: str('boş olabilir'), points: list(obj({ label: str(), value: { type: 'NUMBER' } })) }),
     variant('counter', { value: { type: 'NUMBER' }, goal: nullable({ type: 'NUMBER' }), step: { type: 'NUMBER' }, unit: str('boş olabilir') }),
     variant('timer', { minutes: int }),
+    variant('pixel', { rows: list(str()) }),
   ],
 };
 const id = str('duvardaki kutunun id değeri ya da bu yanıtta kurulan kutunun geçici adı');

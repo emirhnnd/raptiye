@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { isLocalIso, type Widget, type WidgetOf, type WidgetType } from '../core/schema.ts';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { PAINTS, PIXEL_COLS, PIXEL_ROWS, isLocalIso, type Paint, type Widget, type WidgetOf, type WidgetType } from '../core/schema.ts';
 import { describe, loadForecast, type Forecast, type Sky } from './weather.ts';
 
 type P<T extends WidgetType> = { w: WidgetOf<T>; onChange: (w: Widget) => void };
@@ -16,6 +16,7 @@ export function WidgetView({ widget: w, onChange, hints, onDone }: { widget: Wid
     case 'chart': return <Chart w={w} onChange={onChange} />;
     case 'counter': return <Counter w={w} onChange={onChange} />;
     case 'timer': return <Timer w={w} onChange={onChange} onDone={onDone} />;
+    case 'pixel': return <Pixels w={w} onChange={onChange} />;
   }
 }
 
@@ -364,6 +365,92 @@ function Timer({ w, onDone }: P<'timer'> & { onDone: () => void }) {
             Sıfırla
           </button>
         )}
+      </div>
+    </div>
+  );
+}
+
+type Cell = { x: number; y: number };
+
+/** İki nokta arasındaki pikseller: fare hızlı giderse çizgide boşluk kalmaz. */
+function between(a: Cell, b: Cell): Cell[] {
+  const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y), 1);
+  return Array.from({ length: n + 1 }, (_, i) => ({ x: Math.round(a.x + ((b.x - a.x) * i) / n), y: Math.round(a.y + ((b.y - a.y) * i) / n) }));
+}
+
+function Pixels({ w, onChange }: P<'pixel'>) {
+  const [paint, setPaint] = useState<Paint | '.'>('k');
+  /** Fırça kalkana kadar çizim yalnızca burada durur, sonra bir kez kaydedilir. */
+  const [stroke, setStroke] = useState<string[] | null>(null);
+  const [cursor, setCursor] = useState<Cell | null>(null);
+  const last = useRef<Cell | null>(null);
+  const rows = stroke ?? w.rows;
+
+  const put = (from: string[], cells: Cell[]) => {
+    const next = from.map((r) => [...r]);
+    for (const c of cells) next[c.y]![c.x] = paint;
+    return next.map((r) => r.join(''));
+  };
+  const cellAt = (e: PointerEvent): Cell => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const at = (v: number, size: number, n: number) => Math.min(n - 1, Math.max(0, Math.floor((v / size) * n)));
+    return { x: at(e.clientX - r.left, r.width, PIXEL_COLS), y: at(e.clientY - r.top, r.height, PIXEL_ROWS) };
+  };
+  const end = () => {
+    if (stroke) onChange({ ...w, rows: stroke });
+    setStroke(null);
+    last.current = null;
+  };
+  const key = (e: KeyboardEvent) => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    const c = cursor ?? { x: 0, y: 0 };
+    if (d) setCursor({ x: Math.min(PIXEL_COLS - 1, Math.max(0, c.x + d[0]!)), y: Math.min(PIXEL_ROWS - 1, Math.max(0, c.y + d[1]!)) });
+    else if (e.key === ' ') onChange({ ...w, rows: put(w.rows, [c]) });
+    else return;
+    e.preventDefault();
+  };
+
+  return (
+    <div className="ic cizim-kutu">
+      <div className="cizim-bas">
+        <h2>{w.title}</h2>
+        <button className="yazili" onClick={() => onChange({ ...w, rows: w.rows.map((r) => '.'.repeat(r.length)) })}>
+          Temizle
+        </button>
+      </div>
+      <div
+        className="pikseller"
+        role="application"
+        aria-label={`${w.title}: ${PIXEL_COLS}×${PIXEL_ROWS} boyama alanı. Ok tuşlarıyla gez, boşlukla boya.`}
+        tabIndex={0}
+        onKeyDown={key}
+        onFocus={(e) => e.currentTarget.matches(':focus-visible') && setCursor((c) => c ?? { x: 0, y: 0 })}
+        onBlur={() => setCursor(null)}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          e.stopPropagation();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          last.current = cellAt(e);
+          setStroke(put(w.rows, [last.current]));
+        }}
+        onPointerMove={(e) => {
+          if (!stroke || !last.current) return;
+          const c = cellAt(e);
+          setStroke(put(stroke, between(last.current, c)));
+          last.current = c;
+        }}
+        onPointerUp={end}
+        onPointerCancel={end}
+      >
+        {rows.flatMap((r, y) => [...r].map((c, x) => <i key={`${x}-${y}`} data-boya={c} className={cursor?.x === x && cursor.y === y ? 'imlec' : undefined} />))}
+      </div>
+      <div className="boyalar">
+        {(Object.keys(PAINTS) as Paint[]).map((p) => (
+          <button key={p} data-boya={p} aria-label={PAINTS[p]} aria-pressed={paint === p} title={PAINTS[p]} onClick={() => setPaint(p)} />
+        ))}
+        <button className="yazili" aria-pressed={paint === '.'} onClick={() => setPaint('.')}>
+          Silgi
+        </button>
       </div>
     </div>
   );

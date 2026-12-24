@@ -32,6 +32,15 @@ describe('şema modelin bozuk çıktısını tuvale sokmaz', () => {
     expect(r).toMatchObject({ ok: true, decision: { widget: { type: 'note', title: 'A', text: 'b' } } });
     expect(JSON.stringify(r)).not.toContain('html');
   });
+  test('çizim her zaman 16×12 olur, bilinmeyen harfler boş piksele döner', () => {
+    const r = parseDecision({ action: 'create', say: '', widget: { type: 'pixel', title: 'Kalp', rows: ['rr<x', 'k'.repeat(40)] } }, []);
+    if (!r.ok || r.decision.action !== 'create' || r.decision.widget.type !== 'pixel') throw new Error('çizim bekleniyordu');
+    const { rows } = r.decision.widget;
+    expect(rows).toHaveLength(12);
+    expect(rows.every((x) => x.length === 16)).toBe(true);
+    expect(rows[0]).toBe('rr..............');
+    expect(rows[1]).toBe('k'.repeat(16));
+  });
   test('kısmi güncelleme kutunun öteki alanlarını korur', () => {
     const box: Box = { ...note('a', 0, 0), widget: { type: 'todo', title: 'Bugün', items: [{ text: 'x', done: true }] } };
     const r = parseDecision({ action: 'update', say: '', targetId: 'a', widget: { type: 'todo', color: 'mavi' } }, [box]);

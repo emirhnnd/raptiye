@@ -5563,6 +5563,22 @@ var COLORS = [
 	"yesil",
 	"turuncu"
 ];
+var PAINTS = {
+	k: "siyah",
+	r: "kırmızı",
+	o: "turuncu",
+	y: "sarı",
+	g: "yeşil",
+	b: "mavi",
+	p: "pembe",
+	n: "kahverengi",
+	w: "beyaz"
+};
+/** Eksik satır ve sütunları boşla doldurur, fazlasını ve bilinmeyen harfleri atar. */
+var fitPixels = (rows) => Array.from({ length: 12 }, (_, y) => Array.from({ length: 16 }, (_, x) => {
+	const c = rows[y]?.[x] ?? ".";
+	return Object.hasOwn(PAINTS, c) ? c : ".";
+}).join(""));
 var pad = (n) => String(n).padStart(2, "0");
 /** Yerel saat, saniyesiz: "2027-01-15T09:00" */
 function toLocalIso(d) {
@@ -5660,6 +5676,11 @@ var WidgetSchema = discriminatedUnion("type", [
 		type: literal("timer"),
 		...base,
 		minutes: number().min(1).max(180).default(25)
+	}),
+	object({
+		type: literal("pixel"),
+		...base,
+		rows: array(string().max(200)).max(64).default([]).transform(fitPixels)
 	})
 ]);
 var DEFAULT_SIZE = {
@@ -5698,6 +5719,10 @@ var DEFAULT_SIZE = {
 	timer: {
 		w: 2,
 		h: 2
+	},
+	pixel: {
+		w: 4,
+		h: 4
 	}
 };
 var BoxSchema = object({
@@ -5751,6 +5776,7 @@ Katalog
 - chart: kullanıcının verdiği sayıların grafiği. kind bar ya da line, unit, points[{label, value}].
 - counter: elle artırılan sayaç, alışkanlık ya da hedef takibi. value, goal, step, unit.
 - timer: çalışma ya da mola zamanlayıcısı, pomodoro. minutes.
+- pixel: 16 sütun, 12 satırlık piksel boyama alanı. Kullanıcı boyamak ya da çizim alanı isterse rows boş liste olur. Bir şey çizmeni isterse rows 12 metindir ve her metin tam 16 harftir; her harf bir pikseldir: "." boş, ${Object.entries(PAINTS).map(([k, v]) => `${k} ${v}`).join(", ")}. Yalnızca istenen şeyi çiz; altına zemin, sap ya da süs ekleme. Şekil büyük ve ortalı olsun; simetrik bir şeyde her satırın sağ yarısı sol yarısının aynasıdır. Örnek, kalp: ["................", "...rrr....rrr...", "..rrrrr..rrrrr..", "..rrrrrrrrrrrr..", "..rrrrrrrrrrrr..", "...rrrrrrrrrr...", "....rrrrrrrr....", ".....rrrrrr.....", "......rrrr......", ".......rr.......", "................", "................"]
 
 Kurallar
 - Kullanıcının söylemediği veriyi uydurma: madde, tarih, sayı, adres ekleme. Grafik için sayı yoksa ask kullan.
@@ -5856,7 +5882,8 @@ var WIDGET = { anyOf: [
 		step: { type: "NUMBER" },
 		unit: str("boş olabilir")
 	}),
-	variant("timer", { minutes: int })
+	variant("timer", { minutes: int }),
+	variant("pixel", { rows: list(str()) })
 ] };
 var id = str("duvardaki kutunun id değeri ya da bu yanıtta kurulan kutunun geçici adı");
 var action = (...names) => ({

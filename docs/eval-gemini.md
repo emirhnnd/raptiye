@@ -4,13 +4,13 @@
 
 | Ölçüt | Sonuç |
 |---|---|
-| Şemaya uyan | 20/20 |
-| Eylem ve tür doğru | 20/20 |
-| Beklenen bütün alanlar doğru | 19/20 |
-| İki çağrıda aynı karar (adımlar birebir) | 17/20 |
-| İki çağrıda açıklama cümlesi de aynı | 15/20 |
-| Ortalama yanıt süresi | 2646 ms |
-| Ortalama sorgu maliyeti (ücretli katman) | $0.00060 |
+| Şemaya uyan | 21/21 |
+| Eylem ve tür doğru | 21/21 |
+| Beklenen bütün alanlar doğru | 21/21 |
+| İki çağrıda aynı karar (adımlar birebir) | 13/21 |
+| İki çağrıda açıklama cümlesi de aynı | 7/21 |
+| Ortalama yanıt süresi | 1962 ms |
+| Ortalama sorgu maliyeti (ücretli katman) | $0.00066 |
 
 | Niyet | Tür | Sorunlar |
 |---|---|---|
@@ -22,10 +22,11 @@
 | hava-istanbul | doğru | yok |
 | saat-tokyo | doğru | yok |
 | not | doğru | yok |
-| baglanti | doğru | adım[0].widget.links[1].url: "https://omu.edu.tr" beklendi, "https://www.omu.edu.tr" geldi |
+| baglanti | doğru | yok |
 | grafik | doğru | yok |
 | sayac | doğru | yok |
 | zamanlayici | doğru | yok |
+| cizim | doğru | yok |
 | soru-sehir | doğru | yok |
 | duzenle-cubuk | doğru | yok |
 | duzenle-madde | doğru | yok |

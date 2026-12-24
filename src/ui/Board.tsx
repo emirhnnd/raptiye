@@ -153,7 +153,10 @@ export function Board({ session, onSignOut }: { session: Session; onSignOut: () 
   function change(id: string, widget: Widget) {
     const put = (list: Box[]) => list.map((b) => (b.id === id ? { ...b, widget } : b));
     if (proposal) setProposal({ ...proposal, boxes: put(proposal.boxes) });
-    if (!proposal?.states[id]) commit(put(boxes));
+    if (proposal?.states[id]) return;
+    const blank = (w?: Widget) => w?.type === 'pixel' && w.rows.every((r) => /^\.*$/.test(r));
+    if (blank(widget) && !blank(boxes.find((b) => b.id === id)?.widget)) setUndo({ boxes, text: 'Çizim temizlendi.' });
+    commit(put(boxes));
   }
 
   /** Raptiyeden raptiyeye ip çeker; ip zaten varsa keser. */

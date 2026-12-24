@@ -37,7 +37,7 @@ Boş bir duvar. Ne istediğini söylersin, kutusu hazırlanır, beğenirsen rapt
 
 ## Mimari
 
-Model HTML ya da kod yazmaz, **karar verir**: katalogdaki dokuz bileşenden birini seçip alanlarını doldurur.
+Model HTML ya da kod yazmaz, **karar verir**: katalogdaki on bileşenden birini seçip alanlarını doldurur.
 
 ```mermaid
 flowchart LR
@@ -65,7 +65,9 @@ flowchart LR
 | [`src/core/rules.ts`](src/core/rules.ts) | Anahtarsız çalışan Türkçe kurallar |
 | [`src/core/server.ts`](src/core/server.ts) | Vekil sunucu; `npm run build:api` ile `api/niyet.js` olarak paketlenir |
 
-Kutular: not, yapılacaklar, geri sayım, bağlantı, saat, hava durumu, grafik, sayaç, zamanlayıcı.
+Kutular: not, yapılacaklar, geri sayım, bağlantı, saat, hava durumu, grafik, sayaç, zamanlayıcı, piksel boyama.
+
+**Piksel boyama.** "Boyama yapabileceğim bir çizim alanı koy" 16×12 piksellik boş bir ızgara açar; fareyle, parmakla ya da klavyeyle boyanır. "Kalp çiz" dersen model pikselleri kendisi doldurur, sen üstünü boyarsın. Model burada da kod üretmez: her satır 16 harflik bir metindir, her harf dokuz boyadan biridir, bilinmeyen harf boş piksele döner.
 
 **Güvenlik.** Modelin çıktısı hiçbir yerde HTML olarak basılmaz. Bağlantılar yalnızca `http` ve `https` olabilir. Site anahtarı yalnızca sunucuda durur; vekil, isteği şemayla denetler ve adres başına dakikada 20 istekle sınırlar. Kendi anahtarını girersen anahtar yalnızca senin tarayıcında saklanır.
 
@@ -73,7 +75,7 @@ Kutular: not, yapılacaklar, geri sayım, bağlantı, saat, hava durumu, grafik,
 
 ## Maliyet
 
-Model: `gemini-3.5-flash-lite`. Ücretsiz katmanda maliyet 0. Ücretli katmanda 1 milyon girdi belirteci 0,30 $, çıktı 2,50 $ (Aralık 2026). Golden sette ölçülen ortalama: sorgu başına yaklaşık **0,0006 $**. Yerleşik kurallar ücretsizdir ve ağ kullanmaz.
+Model: `gemini-3.5-flash-lite`. Ücretsiz katmanda maliyet 0. Ücretli katmanda 1 milyon girdi belirteci 0,30 $, çıktı 2,50 $ (Aralık 2026). Golden sette ölçülen ortalama: sorgu başına yaklaşık **0,0007 $**. Yerleşik kurallar ücretsizdir ve ağ kullanmaz.
 
 ## Kurulum
 
@@ -91,12 +93,12 @@ npm run dev
 
 | Komut | Kapsam | Sonuç |
 |---|---|---|
-| `npm test` | Şema, yerleşim, ipler, Türkçe tarihler, hata kodları, vekil sunucu, golden set | 85/85 |
-| `npm run build && npm run e2e` | Z1–Z7 ve Z9, ipler, çoklu önizleme, 3 ekran görüntüsü karşılaştırması | 20/20 |
-| `npm run eval` | Golden seti gerçek Gemini ile çalıştırır | 20/20 eylem ve tür, 19/20 bütün alanlar |
+| `npm test` | Şema, yerleşim, ipler, Türkçe tarihler, hata kodları, vekil sunucu, golden set | 87/87 |
+| `npm run build && npm run e2e` | Z1–Z7 ve Z9, ipler, piksel boyama, çoklu önizleme, 3 ekran görüntüsü karşılaştırması | 21/21 |
+| `npm run eval` | Golden seti gerçek Gemini ile çalıştırır | 21/21 eylem ve tür, 21/21 bütün alanlar |
 
 - **Determinizm:** sıcaklık 0, sabit tohum, sabit model, sabit şema. Şimdiki zaman isteğe dışarıdan verilir.
-- **Golden set:** [`tests/golden/golden.json`](tests/golden/golden.json) içinde 20 niyet. Her biri için şema uyumu, eylem ve `type` doğruluğu, beklenen alanlar denetlenir. `npm test` bunu yerleşik kurallarla, `npm run eval` Gemini ile yapar.
+- **Golden set:** [`tests/golden/golden.json`](tests/golden/golden.json) içinde 21 niyet. Her biri için şema uyumu, eylem ve `type` doğruluğu, beklenen alanlar denetlenir. `npm test` bunu yerleşik kurallarla, `npm run eval` Gemini ile yapar.
 - **Ekran görüntüsü testi:** Saat ve hava sabitlenir. Referanslar Windows'ta üretildi; başka sistemde yazı tipi çizimi farklı olabileceği için CI yalnızca birim testlerini ve derlemeyi çalıştırır.
 
 ### Gemini sonuçları
@@ -105,15 +107,15 @@ npm run dev
 
 | Ölçüt | İlk şema | Son şema |
 |---|---|---|
-| Şemaya uyan | 12/20 | 20/20 |
-| Eylem ve tür doğru | 11/20 | 20/20 |
-| Beklenen bütün alanlar doğru | 7/20 | 19/20 |
-| İki çağrıda aynı karar | ölçülmedi | 17/20 |
+| Şemaya uyan | 12/20 | 21/21 |
+| Eylem ve tür doğru | 11/20 | 21/21 |
+| Beklenen bütün alanlar doğru | 7/20 | 21/21 |
+| İki çağrıda aynı karar | ölçülmedi | 13/21 |
 
 - **İlk sürümde** bütün türler tek bir düz şemayı paylaşıyordu ve model tarih, madde, metin gibi alanları atlıyordu. Her türe kendi zorunlu alanları verilince (`anyOf`) sorun kalktı. İlk ölçümdeki beş hata ise modelden değil, istek kotasından ve sunucu yoğunluğundandı; sonraki ölçümde bunlar beklenip yinelendi.
-- **Kalan fark:** `omu.edu.tr` için model `https://www.omu.edu.tr` yazdı.
-- **Sıcaklık 0 tam determinizm vermiyor:** 20 niyetin 3'ünde ikinci çağrının adımları birebir aynı değildi. Bu yüzden asıl güvence tekrar değil, şema doğrulaması ve kullanıcı onayıdır.
-- **Dikkat:** Yönerge bu set üzerinde iyileştirildi, yani sonuç görülmemiş isteklerdeki başarıyı olduğundan iyi gösterebilir. Setin dışından denenen beş serbest cümlenin beşi de geçerli bir karara dönüştü ("kafam çok dağınık" → 25 dakikalık zamanlayıcı; `<script>` isteyen cümle → ret), ama en karmaşığında model iki ödevden yalnızca birini finale bağladı.
+- **Ölçümler oynar:** Bir önceki turda sonuç 19/20 idi; model `omu.edu.tr` için `https://www.omu.edu.tr` yazmıştı. Piksel boyama sete sonradan eklendi.
+- **Sıcaklık 0 tam determinizm vermiyor:** 21 niyetin 8'inde ikinci çağrının adımları birebir aynı değildi (önceki turda 20'de 3). Bu yüzden asıl güvence tekrar değil, şema doğrulaması ve kullanıcı onayıdır.
+- **Dikkat:** Yönerge bu set üzerinde iyileştirildi, yani sonuç görülmemiş isteklerdeki başarıyı olduğundan iyi gösterebilir. Setin dışından denenen beş serbest cümlenin beşi de geçerli bir karara dönüştü ("kafam çok dağınık" → 25 dakikalık zamanlayıcı; `<script>` isteyen cümle → ret), ama en karmaşığında model iki ödevden yalnızca birini finale bağladı. Çizimlerde basit şekiller (kalp, ağaç, balık) tanınır çıkıyor, ayrıntılı olanlarda bazı satırlar kayabiliyor.
 
 ## Sınırlar
 
