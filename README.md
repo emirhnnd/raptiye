@@ -2,7 +2,7 @@
 
 Boş bir duvar. Ne istediğini söylersin, kutusu hazırlanır, beğenirsen raptiyelersin. Duvar zamanla sana göre dolar.
 
-- **Canlı:** _yayınlanınca eklenecek_
+- **Canlı:** https://raptiye-jade.vercel.app
 - **Demo videosu:** _yüklenince eklenecek_
 - **Ders:** YZM301, Bonus Ödev Kısım 2 (AI-native tuval)
 
